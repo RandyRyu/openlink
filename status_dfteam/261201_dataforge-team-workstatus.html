@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DataForge팀 업무현황 2026년 11월</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Malgun Gothic', '맑은 고딕', sans-serif; background: #f8fafc; color: #1e293b; font-size: 14px; }
+.header { background: linear-gradient(135deg, #1e3a8a, #2563eb); color: white; padding: 24px 32px; }
+.header h1 { font-size: 22px; font-weight: 700; margin-bottom: 6px; }
+.header p { font-size: 13px; opacity: 0.85; }
+.header-meta { display: flex; gap: 24px; margin-top: 12px; font-size: 12px; opacity: 0.8; }
+.tabs { display: flex; background: white; border-bottom: 2px solid #e2e8f0; padding: 0 24px; }
+.tab { padding: 14px 20px; cursor: pointer; font-size: 13px; font-weight: 600; color: #64748b; border-bottom: 3px solid transparent; margin-bottom: -2px; transition: all 0.2s; }
+.tab:hover { color: #2563eb; }
+.tab.active { color: #2563eb; border-bottom-color: #2563eb; background: white; }
+.content { padding: 24px 32px; max-width: 1400px; margin: 0 auto; }
+.tab-content { display: none; }
+.stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
+.stat-card { background: white; border-radius: 10px; padding: 20px; box-shadow: 0 1px 4px rgba(0,0,0,0.07); text-align: center; border-top: 4px solid; }
+.stat-card.total { border-color: #2563eb; }
+.stat-card.done { border-color: #16a34a; }
+.stat-card.progress { border-color: #f59e0b; }
+.stat-card.wg { border-color: #8b5cf6; }
+.stat-num { font-size: 32px; font-weight: 800; margin-bottom: 4px; }
+.stat-card.total .stat-num { color: #2563eb; }
+.stat-card.done .stat-num { color: #16a34a; }
+.stat-card.progress .stat-num { color: #f59e0b; }
+.stat-card.wg .stat-num { color: #8b5cf6; }
+.stat-label { font-size: 12px; color: #64748b; font-weight: 600; }
+.card { background: white; border-radius: 10px; padding: 20px; box-shadow: 0 1px 4px rgba(0,0,0,0.07); margin-bottom: 20px; }
+.card-title { font-size: 14px; font-weight: 700; color: #1e3a8a; border-left: 4px solid #2563eb; padding-left: 10px; margin-bottom: 14px; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th { background: #1e3a8a; color: white; padding: 10px 12px; text-align: left; font-weight: 600; font-size: 12px; }
+td { padding: 9px 12px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+tr:hover td { background: #f8fafc; }
+tr:last-child td { border-bottom: none; }
+.badge { display: inline-block; padding: 3px 9px; border-radius: 20px; font-size: 11px; font-weight: 600; white-space: nowrap; }
+.badge-done    { background: #dcfce7; color: #166534; }
+.badge-progress{ background: #dbeafe; color: #1e40af; }
+.badge-review  { background: #fef3c7; color: #92400e; }
+.badge-plan    { background: #ede9fe; color: #5b21b6; }
+.badge-pending { background: #f1f5f9; color: #475569; }
+.highlight-box { background: linear-gradient(135deg, #eff6ff, #dbeafe); border: 1px solid #bfdbfe; border-radius: 10px; padding: 18px 20px; margin-bottom: 20px; }
+.highlight-box h3 { font-size: 13px; font-weight: 700; color: #1e3a8a; margin-bottom: 10px; }
+.highlight-box ul { list-style: none; padding: 0; }
+.highlight-box li { font-size: 13px; color: #1e40af; padding: 3px 0; padding-left: 18px; position: relative; }
+.highlight-box li::before { content: "✦"; position: absolute; left: 0; color: #2563eb; font-size: 10px; top: 4px; }
+.month-item { background: white; border-radius: 8px; padding: 16px; margin-bottom: 12px; border-left: 4px solid #cbd5e1; }
+.month-item.current { border-left-color: #16a34a; background: linear-gradient(135deg, #f0fdf4, #dcfce7); }
+.month-item h3 { font-size: 13px; font-weight: 700; margin-bottom: 8px; color: #1e3a8a; }
+.month-item.current h3 { color: #16a34a; }
+.month-stats { display: flex; gap: 12px; margin-bottom: 8px; font-size: 12px; }
+.month-stats span { padding: 2px 8px; border-radius: 12px; }
+.ms-total { background: #dbeafe; color: #1e40af; }
+.ms-done { background: #dcfce7; color: #166534; }
+.ms-prog { background: #fef3c7; color: #92400e; }
+.month-item ul { list-style: none; padding: 0; }
+.month-item li { font-size: 12px; color: #475569; padding: 2px 0; padding-left: 14px; position: relative; }
+.month-item li::before { content: "·"; position: absolute; left: 4px; }
+.kpi-item { margin-bottom: 16px; }
+.kpi-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+.kpi-name { font-size: 13px; font-weight: 600; color: #1e293b; }
+.kpi-pct { font-size: 13px; font-weight: 700; color: #2563eb; }
+.kpi-bar-bg { height: 10px; background: #e2e8f0; border-radius: 5px; overflow: hidden; }
+.kpi-bar { height: 100%; border-radius: 5px; transition: width 0.3s; }
+.kpi-sub { font-size: 11px; color: #64748b; margin-top: 4px; }
+.team-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 20px; }
+.team-card { background: white; border-radius: 10px; padding: 16px; box-shadow: 0 1px 4px rgba(0,0,0,0.07); border-top: 3px solid #2563eb; }
+.team-name { font-size: 14px; font-weight: 700; color: #1e3a8a; margin-bottom: 4px; }
+.team-role { font-size: 11px; color: #64748b; margin-bottom: 12px; }
+.team-tasks { font-size: 12px; color: #374151; }
+.team-tasks li { padding: 2px 0; padding-left: 12px; position: relative; list-style: none; }
+.team-tasks li::before { content: "•"; position: absolute; left: 2px; color: #2563eb; }
+.team-count { margin-top: 8px; padding-top: 8px; border-top: 1px solid #f1f5f9; font-size: 11px; color: #64748b; }
+.special-card { background: linear-gradient(135deg, #fefce8, #fef9c3); border: 1px solid #fde68a; border-radius: 10px; padding: 16px; margin-bottom: 20px; }
+.special-card h3 { font-size: 13px; font-weight: 700; color: #92400e; margin-bottom: 8px; }
+.section-note { font-size: 12px; color: #64748b; margin-bottom: 12px; }
+.next-plan { background: linear-gradient(135deg, #f0f9ff, #e0f2fe); border: 1px solid #bae6fd; border-radius: 8px; padding: 14px 16px; margin-top: 16px; }
+.next-plan h4 { font-size: 12px; font-weight: 700; color: #0369a1; margin-bottom: 8px; }
+.next-plan li { font-size: 12px; color: #0369a1; padding: 2px 0; padding-left: 14px; position: relative; list-style: none; }
+.next-plan li::before { content: "→"; position: absolute; left: 0; }
+.footer { text-align: center; padding: 24px; color: #94a3b8; font-size: 11px; border-top: 1px solid #e2e8f0; margin-top: 20px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>📊 DataForge팀 업무현황 — 2026년 11월</h1>
+  <p>DataForge팀 월간 업무현황 보고서 (JIRA DF 프로젝트 + Confluence DPE 스페이스 기반)</p>
+  <div class="header-meta">
+    <span>📅 발행일: 2026-12-01</span>
+    <span>🗓 데이터 기준: 2026-12-01</span>
+    <span>👥 팀원: 8명</span>
+    <span>📋 데이터 출처: JIRA(DataForge) + Confluence(DPE)</span>
+  </div>
+</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="showTab('overview',this)">📋 전체현황</div>
+  <div class="tab" onclick="showTab('monthly',this)">📅 월별작업내역</div>
+  <div class="tab" onclick="showTab('kpi',this)">🎯 KPI진행현황</div>
+  <div class="tab" onclick="showTab('team',this)">👥 팀원별현황</div>
+</div>
+
+<div class="content">
+
+<!-- ======================== TAB 1: 전체현황 ======================== -->
+<div id="tab-overview" class="tab-content" style="display:block">
+
+  <div class="section-note">※ 11월 JIRA(DataForge)는 업데이트된 이슈가 0건입니다(마지막 갱신 10/27). 따라서 11월 현황은 Confluence DPE 페이지 활동 기준으로 집계했습니다.</div>
+
+  <div class="stat-grid">
+    <div class="stat-card total"><div class="stat-num">107</div><div class="stat-label">11월 갱신 Confluence 페이지</div></div>
+    <div class="stat-card done"><div class="stat-num">57</div><div class="stat-label">11월 신규 작성 업무 페이지</div></div>
+    <div class="stat-card progress"><div class="stat-num">0</div><div class="stat-label">JIRA 업데이트 이슈</div></div>
+    <div class="stat-card wg"><div class="stat-num">16</div><div class="stat-label">고객 요청(WG) 페이지</div></div>
+  </div>
+
+  <div class="highlight-box">
+    <h3>🏆 11월 주요 성과</h3>
+    <ul>
+      <li>WG 고객 요청 12건 접수·처리 (WG-740·741·743·744·745·747~752·754), 10월 접수분(729·732·738·739) 후속 처리 (이재훈, 하민규)</li>
+      <li>인증서 갱신 일괄 완료 — dataforge.co.kr, *.dataforge.co.kr, web-gateway, Grafana/Metabase, NiFi 서버 SSL (김경립, 안종성)</li>
+      <li>베스틸/창특 Linux 커널 메모리 참조 취약점 점검 및 커널 패치 테스트, 창특 React 제품 보안 취약점(CVE-2026-126187) 점검 (김경립, 안종성)</li>
+      <li>랜딩 서버 CVE-2026-98432 근본조치 완료(정적 전환+서버 재구축), DataForgeLanding ISO 27001 보안 점검 (이지중)</li>
+      <li>베스틸 FeMS 이관 — NiFi 서버 구축(11/5), 신규 FeMS DB 생성(PostgreSQL·BigQuery, 11/18), MongoDB 이관 방안 검토 및 개발 서버 복원(11/30) (김경립, 안종성, 하민규)</li>
+      <li>베스틸/창특 인터넷 회선 전환 — DataForge 메일·SMTP Relay 설정 변경 완료 (안종성, 김경립)</li>
+      <li>창특 HyperFlex Node1 5번 디스크 고장 대응(11/27), VPC Service Controls dry-run 위반 로그 조치, 베스틸 BigQuery 비용 증가 분석 (안종성, 김경립)</li>
+      <li>창특 그라파나 사용자 교육 1차 출장(11/23~24, 이재훈·유성열), 데이터포지 수집/사용 데이터 모니터링 시스템 기안 (유성열, 이지중)</li>
+      <li>국책과제 탄소발자국 3차년도 진도점검 출장(11/17~19, MICUBE·Widep·동국) 및 업무 인계 자료·업무매뉴얼 정리 (변중환, 김성만)</li>
+      <li>AI Ready DataForge SLA 최종본, 라이선스 체계 개선안, 2026 핵심가치 행동양식 정리 (유병재, 팀 전체)</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <div class="card-title">📞 WG 고객 요청 현황 (16건, Confluence 기준)</div>
+    <div class="section-note">※ JIRA 상태가 갱신되지 않아 진행 상태는 표기하지 않음. 11월 접수 12건 + 10월 접수 후 11월 수정 4건</div>
+    <table>
+      <tr><th>WG 번호</th><th>담당자</th><th>요청 내용</th></tr>
+      <tr><td>WG-740</td><td>이재훈(위스)</td><td>소형압연팀 RSM MPS 태그 수집</td></tr>
+      <tr><td>WG-741</td><td>이재훈(위스)</td><td>대형압연 핫스카핑 태그 등록</td></tr>
+      <tr><td>WG-743</td><td>이재훈(위스)</td><td>1단조 2,200톤 프레스 SPM 메타베이스 수정</td></tr>
+      <tr><td>WG-744</td><td>하민규</td><td>군산공장 굴뚝 TMS 태그 추가</td></tr>
+      <tr><td>WG-745</td><td>이재훈(위스)</td><td>대형압연 Tag 신규 요청</td></tr>
+      <tr><td>WG-747</td><td>이재훈(위스)</td><td>[긴급] 대형압연 CM 신규 Tag 수집</td></tr>
+      <tr><td>WG-748</td><td>이재훈(위스)</td><td>블룸 ID별 연주 데이터 실시간 집계 — 메타베이스 신규 DB 등록</td></tr>
+      <tr><td>WG-749</td><td>이재훈(위스)</td><td>블룸/2빌렛 표면·내부품질 빅데이터셋 — 메타베이스 DB/열 추가</td></tr>
+      <tr><td>WG-750</td><td>이재훈(위스)</td><td>산세공장 1산세 ORP 수치 Tag 추가</td></tr>
+      <tr><td>WG-751</td><td>(미표기)</td><td>React 앱 서비스 링크 추가 요청</td></tr>
+      <tr><td>WG-752</td><td>이재훈(위스)</td><td>중형선재 품질 모니터링 MES·IBA 태그 수집/집계</td></tr>
+      <tr><td>WG-754</td><td>하민규</td><td>공장별·공정별 태그 수집 현황 다운로드</td></tr>
+      <tr><td>WG-729</td><td>하민규</td><td>유량계 데이터 수집 (10월 접수, 11월 수정)</td></tr>
+      <tr><td>WG-732</td><td>이재훈(위스)</td><td>그라파나 패널 No Data (10월 접수, 11월 수정)</td></tr>
+      <tr><td>WG-738</td><td>이재훈(위스)</td><td>2제강 연주·소형압연 빌렛 중량 수집 (10월 접수, 11월 수정)</td></tr>
+      <tr><td>WG-739</td><td>이재훈(위스)</td><td>메타베이스 신규 DB 등록 (10월 접수, 11월 수정)</td></tr>
+    </table>
+  </div>
+
+  <div class="next-plan">
+    <h4>📌 12월 예정 주요 업무</h4>
+    <ul>
+      <li>WG-748~754 후속 처리 및 대형압연·중형선재 태그 수집 마무리 (이재훈, 하민규)</li>
+      <li>FeMS MongoDB 이관 및 신규 DB 적재 검증 (김경립, 안종성, 하민규)</li>
+      <li>창특 HyperFlex Node1 5번 디스크 교체 완료 확인 (안종성, 김경립)</li>
+      <li>Linux 커널 패치 운영 적용 및 취약점 후속 조치 (김경립, 안종성)</li>
+      <li>그라파나 사용자 교육 2차 및 수집/사용 데이터 모니터링 시스템 구현 착수 (이재훈, 유성열, 이지중)</li>
+      <li>국책과제 진도점검 후속 조치, 업무 인계 반영 (변중환, 김성만, 이지중)</li>
+      <li>2026년 성과 정리 및 2027년 계획 수립 (유병재)</li>
+    </ul>
+  </div>
+
+</div>
+
+<!-- ======================== TAB 2: 월별작업내역 ======================== -->
+<div id="tab-monthly" class="tab-content">
+
+  <div class="month-item">
+    <h3>📅 2026년 1월~5월</h3>
+    <div class="month-stats"><span class="ms-total">누적 이슈 처리</span></div>
+    <ul>
+      <li>창특/베스틸 DataForge 인프라 정기 점검 및 NiFi 파이프라인 안정화</li>
+      <li>창특 Kepware 테스트 서버 구성, PostgreSQL 파티션 자동화</li>
+      <li>베스틸 HyperFlex Node3 5번 디스크 고장 조치 착수 (DF-1122)</li>
+      <li>Cloud Run/SQL 로컬망 연동 구축, GCP 탄소 배출 관리 플랫폼 기술 검토 착수</li>
+      <li>상암IDC 개발 서버 점검, 베스틸 FEMS 이관 기획 착수</li>
+    </ul>
+  </div>
+
+  <div class="month-item">
+    <h3>📅 2026년 6월</h3>
+    <div class="month-stats"><span class="ms-total">총 49건</span><span class="ms-done">완료 29건</span><span class="ms-prog">진행/검토 20건</span></div>
+    <ul>
+      <li>베스틸 HyperFlex Node2 16번 디스크 고장 긴급 조치 완료 (DF-1220)</li>
+      <li>창특/베스틸 Kafka 로그 용량 관리 및 일자별 자동 백업 구축 완료</li>
+      <li>WG 17건 처리 — 완료 13건 / 진행 3건 / 검토 1건</li>
+      <li>DataForge-SHE시스템 연동 개발 착수 (DF-1216, 하민규)</li>
+    </ul>
+  </div>
+
+  <div class="month-item">
+    <h3>📅 2026년 7월</h3>
+    <div class="month-stats"><span class="ms-total">총 58건</span><span class="ms-done">완료(종료) 27건</span><span class="ms-prog">진행/검토/대기 31건</span></div>
+    <ul>
+      <li>창특/베스틸 Bacula 백업 스케줄 및 Job 우선순위 재구성 진행</li>
+      <li>창특/베스틸 NiFi Zabbix 모니터링 템플릿 생성 및 적용</li>
+      <li>WG 22건 처리 — 완료 13건 / 검토 5건 / 진행 3건 / 대기 1건</li>
+      <li>베스틸 FeMS 이관 업무협의, 창특 PC1팀 데이터 전송 해결 회의 완료</li>
+    </ul>
+  </div>
+
+  <div class="month-item">
+    <h3>📅 2026년 8월</h3>
+    <div class="month-stats"><span class="ms-total">총 50건</span><span class="ms-done">완료(종료) 26건</span><span class="ms-prog">진행/검토/대기 24건</span></div>
+    <ul>
+      <li>베스틸 HyperFlex Node1 12번 디스크 고장 조치 완료, 창특 Node2 장애 대응</li>
+      <li>창특/베스틸 Mage.ai 파이프라인 Zabbix 연동 템플릿 변경 완료</li>
+      <li>WG 21건 처리 — 완료 11건 / 진행 7건 / 대기 2건 / 검토 1건</li>
+      <li>소재 ID 매칭 GCP 비용 최적화 착수, GCP sdp-data DataForge Package 테스트 진행</li>
+    </ul>
+  </div>
+
+  <div class="month-item">
+    <h3>📅 2026년 9월</h3>
+    <div class="month-stats"><span class="ms-total">총 59건</span><span class="ms-done">완료(종료) 37건</span><span class="ms-prog">진행/검토/대기 22건</span></div>
+    <ul>
+      <li>베스틸 군산 VNTG IDC 정전 대응 완료, Bacula/Duplicati Zabbix Template 개선</li>
+      <li>PostgreSQL 계정 삭제·권한 정리, HyperFlex Node3 디스크 고장 대응 진행</li>
+      <li>WG 20건 처리 — 완료 14건 / 진행 4건 / 검토 1건 / 대기 1건</li>
+      <li>FeMS 이관 본격 진행, 데이터포지팀 과제 4-3/4-4 착수</li>
+    </ul>
+  </div>
+
+  <div class="month-item">
+    <h3>📅 2026년 10월</h3>
+    <div class="month-stats"><span class="ms-total">총 14건</span><span class="ms-done">완료(종료) 10건</span><span class="ms-prog">진행/검토/대기 4건</span></div>
+    <ul>
+      <li>WG 9건 처리 — 완료 7건 / 진행 1건 / 검토 1건</li>
+      <li>베스틸/창특 Zabbix 웹 PHP 보안 점검, 랜딩페이지 PHP 취약점 긴급 업그레이드 완료</li>
+      <li>Edge 10월 정기 점검, 베스틸 Influxdb 재시작 원인 확인, GKE 이메일 릴레이 구성 완료</li>
+    </ul>
+  </div>
+
+  <div class="month-item current">
+    <h3>📅 2026년 11월 (이번 달)</h3>
+    <div class="month-stats"><span class="ms-total">Confluence 107건 갱신</span><span class="ms-done">신규 작성 57건</span><span class="ms-prog">JIRA 0건</span></div>
+    <ul>
+      <li>WG 고객 요청 12건 접수·처리, 10월 접수분 4건 후속 처리</li>
+      <li>인증서 갱신 5건, Linux 커널·React CVE 보안 점검, 랜딩 서버 CVE 근본조치 완료</li>
+      <li>FeMS 이관: NiFi 서버 구축, 신규 DB 생성, MongoDB 이관 검토·개발 서버 복원</li>
+      <li>베스틸·창특 인터넷 회선 전환(메일·SMTP Relay), 창특 HyperFlex Node1 디스크 고장 대응</li>
+      <li>창특 그라파나 사용자 교육 1차(11/23~24), 국책과제 3차년도 진도점검 출장(11/17~19)</li>
+      <li>AI Ready SLA 최종본, 라이선스 체계 개선안, 기술 소개 문서 8건(ISA-95·AAS·mage.ai·n8n·Kestra 등) 작성</li>
+      <li>※ JIRA 업데이트 0건(마지막 갱신 10/27) — Confluence 107건 기준 집계</li>
+    </ul>
+  </div>
+
+</div>
+
+<!-- ======================== TAB 3: KPI 진행현황 ======================== -->
+<div id="tab-kpi" class="tab-content">
+
+  <div class="card">
+    <div class="card-title">🎯 KPI 진행률 현황 (2026년 11월 기준)</div>
+
+    <div class="kpi-item">
+      <div class="kpi-header"><span class="kpi-name">① 데이터 수집률 향상</span><span class="kpi-pct">56%</span></div>
+      <div class="kpi-bar-bg"><div class="kpi-bar" style="width:56%;background:#f59e0b;"></div></div>
+      <div class="kpi-sub">WG 태그 수집 요청 다수 처리(대형압연·중형선재·1산세 ORP 등). 데이터포지 수집/사용 데이터 모니터링 시스템 기안(유성열, 이지중)</div>
+    </div>
+
+    <div class="kpi-item">
+      <div class="kpi-header"><span class="kpi-name">② 시스템 가동률 99% 유지</span><span class="kpi-pct">72%</span></div>
+      <div class="kpi-bar-bg"><div class="kpi-bar" style="width:72%;background:#16a34a;"></div></div>
+      <div class="kpi-sub">창특 HyperFlex Node1 5번 디스크 고장 대응, 베스틸 SICD 끊김 확인, Edge 11월 정기 점검 완료. 장애 대응 지속으로 10월 수준 유지</div>
+    </div>
+
+    <div class="kpi-item">
+      <div class="kpi-header"><span class="kpi-name">③ 고객 요청(WG) 처리율</span><span class="kpi-pct">78%</span></div>
+      <div class="kpi-bar-bg"><div class="kpi-bar" style="width:78%;background:#16a34a;"></div></div>
+      <div class="kpi-sub">JIRA 상태 미갱신으로 정확한 완료율 산출 불가 — 10월 수치 유지. 11월 WG 12건 접수, 10월분 4건 후속 처리</div>
+    </div>
+
+    <div class="kpi-item">
+      <div class="kpi-header"><span class="kpi-name">④ 인프라 보안 강화</span><span class="kpi-pct">88%</span></div>
+      <div class="kpi-bar-bg"><div class="kpi-bar" style="width:88%;background:#16a34a;"></div></div>
+      <div class="kpi-sub">인증서 갱신 5건, Linux 커널 취약점 점검, React CVE 점검, 랜딩 서버 CVE 근본조치, ISO 27001 보안 점검 완료</div>
+    </div>
+
+    <div class="kpi-item">
+      <div class="kpi-header"><span class="kpi-name">⑤ 클라우드 인프라 최적화</span><span class="kpi-pct">68%</span></div>
+      <div class="kpi-bar-bg"><div class="kpi-bar" style="width:68%;background:#16a34a;"></div></div>
+      <div class="kpi-sub">베스틸 BigQuery 적재·비용 증가 분석, VPC Service Controls dry-run 로그 조치, 국책과제 GCP 비용 처리 가이드 정비</div>
+    </div>
+
+    <div class="kpi-item">
+      <div class="kpi-header"><span class="kpi-name">⑥ 모니터링 시스템 구축</span><span class="kpi-pct">80%</span></div>
+      <div class="kpi-bar-bg"><div class="kpi-bar" style="width:80%;background:#16a34a;"></div></div>
+      <div class="kpi-sub">베스틸 Grafana 로그 라우터 필터 및 Ops Agent 통합 수집 설정, 그라파나 사용자 교육 1차(11/23~24)</div>
+    </div>
+
+    <div class="kpi-item">
+      <div class="kpi-header"><span class="kpi-name">⑦ DataForge 플랫폼 기능 확장</span><span class="kpi-pct">72%</span></div>
+      <div class="kpi-bar-bg"><div class="kpi-bar" style="width:72%;background:#16a34a;"></div></div>
+      <div class="kpi-sub">FeMS 신규 DB 생성·NiFi 서버 구축, MongoDB 이관 검토, 라이선스 체계 개선안, SLA 최종본 작성</div>
+    </div>
+
+    <div class="kpi-item">
+      <div class="kpi-header"><span class="kpi-name">⑧ 데이터 파이프라인 안정화</span><span class="kpi-pct">80%</span></div>
+      <div class="kpi-bar-bg"><div class="kpi-bar" style="width:80%;background:#16a34a;"></div></div>
+      <div class="kpi-sub">MongoDB 개발 서버 복원, FeMS DB 생성(PostgreSQL·BigQuery), 지연쿼리 처리 방안 검토</div>
+    </div>
+
+    <div class="kpi-item">
+      <div class="kpi-header"><span class="kpi-name">⑨ 신규 고객사 확대 지원</span><span class="kpi-pct">76%</span></div>
+      <div class="kpi-bar-bg"><div class="kpi-bar" style="width:76%;background:#16a34a;"></div></div>
+      <div class="kpi-sub">창특 경남 피지컬 AI 과제 현업 미팅(인이지), 사일로 중량 계측 연동 회의, 국책과제 3차년도 진도점검 출장 완료</div>
+    </div>
+
+    <div class="kpi-item">
+      <div class="kpi-header"><span class="kpi-name">⑩ Sale Kit / 청구서 프로세스 개발</span><span class="kpi-pct">54%</span></div>
+      <div class="kpi-bar-bg"><div class="kpi-bar" style="width:54%;background:#f59e0b;"></div></div>
+      <div class="kpi-sub">청구서 수집 프로세스 변경 문서 갱신(11/2, 김성만·이지중). JIRA 업데이트 없음</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">📊 KPI 현황 요약표</div>
+    <table>
+      <tr><th>번호</th><th>KPI 항목</th><th>진행률</th><th>상태</th><th>담당</th><th>비고</th></tr>
+      <tr><td>①</td><td>데이터 수집률 향상</td><td><strong style="color:#f59e0b">56%</strong></td><td><span class="badge badge-progress">진행 중</span></td><td>이재훈(위스), 하민규</td><td>WG 태그 요청 처리, 모니터링 기안</td></tr>
+      <tr><td>②</td><td>시스템 가동률 99% 유지</td><td><strong style="color:#16a34a">72%</strong></td><td><span class="badge badge-progress">진행 중</span></td><td>안종성, 김경립</td><td>디스크 고장·Edge 점검</td></tr>
+      <tr><td>③</td><td>고객 요청(WG) 처리율</td><td><strong style="color:#16a34a">78%</strong></td><td><span class="badge badge-progress">진행 중</span></td><td>이재훈(위스), 하민규</td><td>JIRA 미갱신, 10월 유지</td></tr>
+      <tr><td>④</td><td>인프라 보안 강화</td><td><strong style="color:#16a34a">88%</strong></td><td><span class="badge badge-progress">진행 중</span></td><td>김경립, 안종성, 이지중</td><td>인증서·CVE 점검 완료</td></tr>
+      <tr><td>⑤</td><td>클라우드 인프라 최적화</td><td><strong style="color:#16a34a">68%</strong></td><td><span class="badge badge-progress">진행 중</span></td><td>김경립, 이지중</td><td>BigQuery 비용 분석</td></tr>
+      <tr><td>⑥</td><td>모니터링 시스템 구축</td><td><strong style="color:#16a34a">80%</strong></td><td><span class="badge badge-progress">진행 중</span></td><td>안종성, 김경립, 유성열</td><td>Grafana 로그·교육</td></tr>
+      <tr><td>⑦</td><td>DataForge 플랫폼 기능 확장</td><td><strong style="color:#16a34a">72%</strong></td><td><span class="badge badge-progress">진행 중</span></td><td>김경립, 하민규</td><td>FeMS DB·NiFi 구축</td></tr>
+      <tr><td>⑧</td><td>데이터 파이프라인 안정화</td><td><strong style="color:#16a34a">80%</strong></td><td><span class="badge badge-progress">진행 중</span></td><td>김경립, 유성열</td><td>MongoDB 복원·지연쿼리</td></tr>
+      <tr><td>⑨</td><td>신규 고객사 확대 지원</td><td><strong style="color:#16a34a">76%</strong></td><td><span class="badge badge-progress">진행 중</span></td><td>유병재, 변중환</td><td>피지컬 AI·국책 출장</td></tr>
+      <tr><td>⑩</td><td>Sale Kit / 청구서 프로세스 개발</td><td><strong style="color:#f59e0b">54%</strong></td><td><span class="badge badge-progress">진행 중</span></td><td>김성만, 이지중</td><td>청구서 프로세스 문서 갱신</td></tr>
+    </table>
+  </div>
+
+</div>
+
+<!-- ======================== TAB 4: 팀원별현황 ======================== -->
+<div id="tab-team" class="tab-content">
+
+  <div class="section-note">※ 담당자 기준: JIRA assignee 1순위, Confluence Page Owner(Main/Sub) 2순위. 11월은 JIRA 업데이트가 없어 Confluence 기준입니다.</div>
+
+  <div class="team-grid">
+
+    <div class="team-card">
+      <div class="team-name">유병재</div>
+      <div class="team-role">팀장 / DataForge 운영총괄</div>
+      <ul class="team-tasks">
+        <li>[Confluence] 창특 인이지 회의·경남 피지컬 AI 현업 미팅 (Page Owner)</li>
+        <li>[Confluence] 창특 2제강 사일로 중량 계측 연동 회의 (11/3)</li>
+        <li>[Confluence] 패스트트랙 개인 사례 검토, 지킴E AppSheet Cloud Run 문의 대응</li>
+        <li>[Confluence] AI Ready SLA 최종본, 핵심가치 행동양식 정리</li>
+      </ul>
+      <div class="team-count">JIRA 없음 + Confluence 다수</div>
+    </div>
+
+    <div class="team-card">
+      <div class="team-name">하민규</div>
+      <div class="team-role">선임 / DataForge 기능개발·WG</div>
+      <ul class="team-tasks">
+        <li>[Confluence] WG-754 태그 수집 현황 다운로드, WG-744 굴뚝 TMS 태그, WG-729 유량계 수집</li>
+        <li>[Confluence] 국책 소형압연 가열로 AI 파운데이션 모델 Data 제공 검토 (11/19)</li>
+        <li>[Confluence] FeMS 이관 작업, 신규 FeMS DB 생성·MongoDB 이관 (Sub)</li>
+      </ul>
+      <div class="team-count">JIRA 없음 + Confluence 다수</div>
+    </div>
+
+    <div class="team-card">
+      <div class="team-name">김경립</div>
+      <div class="team-role">선임 / 인프라·클라우드·운영</div>
+      <ul class="team-tasks">
+        <li>[Confluence] 인증서 갱신 5건 (dataforge.co.kr, web-gateway, Grafana/Metabase, NiFi)</li>
+        <li>[Confluence] 베스틸 FeMS NiFi 서버 구축, 신규 FeMS DB 생성, MongoDB 복원</li>
+        <li>[Confluence] Linux 커널 취약점 점검·패치 테스트 (베스틸/창특)</li>
+        <li>[Confluence] 베스틸 BigQuery 적재·비용 증가 분석, 지연쿼리 처리 방안 검토</li>
+      </ul>
+      <div class="team-count">JIRA 없음 + Confluence 20건 이상</div>
+    </div>
+
+    <div class="team-card">
+      <div class="team-name">안종성</div>
+      <div class="team-role">선임 / 운영관리·인프라점검</div>
+      <ul class="team-tasks">
+        <li>[Confluence] 창특 HyperFlex Node1 5번 디스크 고장 (11/27), 베스틸 Node2 14번 디스크 후속</li>
+        <li>[Confluence] 베스틸/창특 인터넷 회선 전환 — 메일·SMTP Relay 설정 변경</li>
+        <li>[Confluence] Edge 11월 정기 점검, 창특 React CVE-2026-126187 점검</li>
+        <li>[Confluence] VPC Service Controls dry-run 로그 조치, Grafana 로그 라우터·Ops Agent</li>
+      </ul>
+      <div class="team-count">JIRA 없음 + Confluence 20건 이상</div>
+    </div>
+
+    <div class="team-card">
+      <div class="team-name">이재훈(위스)</div>
+      <div class="team-role">책임 / Grafana·WG 대응</div>
+      <ul class="team-tasks">
+        <li>[Confluence] WG-740·741·743·745·747~750·752 처리</li>
+        <li>[Confluence] WG-738·739·732 후속, 디지털트윈 그라파나 링크 생성</li>
+        <li>[Confluence] 탄소발자국 소형압연 설비그룹별 전력량 계산</li>
+        <li>[Confluence] 창특 그라파나 사용자 교육 출장 (11/23~24, Page Owner)</li>
+      </ul>
+      <div class="team-count">JIRA 없음 + WG 약 13건 포함 Confluence 다수</div>
+    </div>
+
+    <div class="team-card">
+      <div class="team-name">유성열</div>
+      <div class="team-role">책임 / NiFi·데이터파이프라인</div>
+      <ul class="team-tasks">
+        <li>[Confluence] 데이터포지 수집/사용 데이터 모니터링 시스템 기안 (Page Owner)</li>
+        <li>[Confluence] 창특 그라파나 사용자 교육 출장 동행 (Sub)</li>
+        <li>[Confluence] Influxdb 재시작 원인 확인 (Sub)</li>
+      </ul>
+      <div class="team-count">JIRA 없음 + Confluence 3건</div>
+    </div>
+
+    <div class="team-card">
+      <div class="team-name">김성만</div>
+      <div class="team-role">책임 / 청구서·DF-Package 개발</div>
+      <ul class="team-tasks">
+        <li>[Confluence] 청구서 수집 프로세스 변경 문서 갱신 (Page Owner, 11/2)</li>
+        <li>[Confluence] 국책과제 출장 전후 처리 가이드 (Sub)</li>
+      </ul>
+      <div class="team-count">JIRA 없음 + Confluence 2건</div>
+    </div>
+
+    <div class="team-card">
+      <div class="team-name">이지중</div>
+      <div class="team-role">선임 / GCP·GKE 인프라·DF-Package</div>
+      <ul class="team-tasks">
+        <li>[Confluence] 랜딩 서버 CVE-2026-98432 근본조치(정적 전환+재구축) 완료</li>
+        <li>[Confluence] DataForgeLanding ISO 27001 보안 점검</li>
+        <li>[Confluence] VNTG 메일 발송 시스템 전수 조사 대응, 창특 React 앱 연동 확인</li>
+        <li>[Confluence] Streamlit Cloud Run 전환, GCS 공개 자산 서버 검토</li>
+      </ul>
+      <div class="team-count">JIRA 없음 + Confluence 다수</div>
+    </div>
+
+  </div>
+
+  <div class="special-card">
+    <h3>🏛️ 변중환 실장 — 국책과제 (별도 관리)</h3>
+    <table>
+      <tr><th>구분</th><th>내용</th><th>비고</th></tr>
+      <tr><td>Confluence</td><td>탄소발자국 3차년도 진도점검 출장 (11/17~19) — 전체회의, MICUBE, Widep&amp;동국 회의</td><td>국책과제 — 일반 이슈 통계 제외</td></tr>
+      <tr><td>Confluence</td><td>철강업계 디지털 탄소관리 표준 설명회 (11/23, Page Owner)</td><td>국책과제 — 일반 이슈 통계 제외</td></tr>
+      <tr><td>Confluence</td><td>국책과제 출장 전후 처리 가이드, 업무 인계 자료, 국책 업무매뉴얼</td><td>국책과제 — 일반 이슈 통계 제외</td></tr>
+      <tr><td>JIRA</td><td>DF-983 Pack 정책 수립, DF-979 pg/bq 테이블 목록 동기화 개선</td><td>11월 JIRA 업데이트 없음</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="card-title">📋 팀원별 11월 업무 요약표</div>
+    <table>
+      <tr><th>팀원</th><th>역할</th><th>JIRA 이슈</th><th>주요 업무 (Confluence 기준)</th></tr>
+      <tr><td><strong>유병재</strong></td><td>팀장</td><td>0</td><td>창특 피지컬 AI 미팅, 사일로 계측 회의, SLA 최종본</td></tr>
+      <tr><td><strong>하민규</strong></td><td>선임</td><td>0</td><td>WG 3건 이상, FeMS 이관, 국책 Data 제공 검토</td></tr>
+      <tr><td><strong>김경립</strong></td><td>선임</td><td>0</td><td>인증서 갱신 5건, FeMS DB·NiFi 구축, 커널 점검</td></tr>
+      <tr><td><strong>안종성</strong></td><td>선임</td><td>0</td><td>디스크 고장 대응, 회선 전환, Edge 점검, 보안 점검</td></tr>
+      <tr><td><strong>이재훈(위스)</strong></td><td>책임</td><td>0</td><td>WG 약 13건, 그라파나 교육 출장</td></tr>
+      <tr><td><strong>유성열</strong></td><td>책임</td><td>0</td><td>모니터링 시스템 기안, 교육 출장 동행</td></tr>
+      <tr><td><strong>김성만</strong></td><td>책임</td><td>0</td><td>청구서 수집 프로세스 문서, 국책 출장 가이드</td></tr>
+      <tr><td><strong>이지중</strong></td><td>선임</td><td>0</td><td>랜딩 서버 CVE 조치, ISO 27001 점검, 메일 시스템 조사</td></tr>
+    </table>
+  </div>
+
+</div>
+
+</div><!-- .content -->
+
+<div class="footer">
+  DataForge팀 업무현황 보고서 | 발행일: 2026-12-01 | 데이터 기준: 2026-12-01 | JIRA(DataForge) + Confluence(DPE) 기반
+</div>
+
+<script>
+function showTab(tabId, el) {
+  document.querySelectorAll('.tab-content').forEach(t => t.style.display = 'none');
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + tabId).style.display = 'block';
+  el.classList.add('active');
+}
+</script>
+</body>
+</html>
